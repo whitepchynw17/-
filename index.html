@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Noto S
 #pins{position:absolute;inset:0;pointer-events:none}
 .pin{position:absolute;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--ac);color:#fff;font:700 12px sans-serif;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;box-shadow:0 1px 6px #0007;padding:0}
 .pin.on{background:#e8890c}
-#info{position:absolute;right:8px;top:8px;width:min(310px,54%);max-height:calc(100% - 16px);overflow:auto;background:var(--card);color:var(--fg);border-radius:14px;padding:10px 14px;font-size:.88rem;display:none;box-shadow:0 4px 20px #0006;border-top:4px solid var(--ac);cursor:pointer}#info .ph{display:flex;gap:8px;align-items:center;font-size:1rem}#info .ph b{flex:1}#info .x{opacity:.6}#info .tg{background:#ffd23f;color:#432;border-radius:10px;padding:1px 8px;font-size:.75rem}#info p{margin:6px 0 0}
+#info{position:absolute;right:8px;top:8px;width:min(310px,54%);max-height:calc(100% - 110px);overflow:auto;background:var(--card);color:var(--fg);border-radius:14px;padding:10px 14px;font-size:.88rem;display:none;box-shadow:0 4px 20px #0006;border-top:4px solid var(--ac);cursor:pointer}#info .ph{display:flex;gap:8px;align-items:center;font-size:1rem}#info .ph b{flex:1}#info .x{opacity:.6}#info .tg{background:#ffd23f;color:#432;border-radius:10px;padding:1px 8px;font-size:.75rem}#info p{margin:6px 0 0}
 #hud{position:absolute;top:8px;left:8px;background:#000a;color:#fff;border-radius:10px;padding:6px 10px;font-size:.78rem;min-width:150px}
 #bar{height:6px;background:#fff3;border-radius:3px;margin:4px 0}#bar i{display:block;height:100%;width:0;background:#ffd23f;border-radius:3px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-size:.86rem}
@@ -25,18 +25,18 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Noto S
 <h1>🏡 บ้านประหยัดพลังงาน + โซลาเซลล์ 10 แผง (ประเทศไทย)</h1>
 <div class="st"><canvas id="c"></canvas><div id="pins"></div>
 <div id="hud">เวลา <b id="tv">14:00</b><div id="bar"><i></i></div><span id="kw"></span><br><span id="ld"></span><br><span id="bt"></span><div id="bar2"><i style="background:#5fe08a"></i></div><span id="gd"></span><br><small id="sd"></small><br><span id="wn"></span><br><span id="rt"></span></div>
-<div id="info"></div></div>
+<div id="info"></div><div id="nl"></div><div id="lg"><b>รังสีความร้อน</b><br><i style="background:#ffb300"></i>รังสีดวงอาทิตย์ที่ตกกระทบ<br><i style="background:#fff2a8"></i>ส่วนที่สะท้อนออก (ยาว = สะท้อนมาก)<br><i style="background:#ff3b30"></i>ความร้อนที่ถูกดูดซับ</div></div>
 <div class="ctl">
 <label>เวลา <input id="t" type="range" min="0" max="24" step="0.25" value="14"></label>
 <button data-v="0">มุมหน้า (ใต้)</button><button data-v="1">ตะวันตก</button><button data-v="2">มุมสูง</button>
-<label>🧭 ลมมาจาก <input id="wa" type="range" min="0" max="360" step="5" value="180"> <b id="wl">ใต้</b></label><button id="cl">🎨 สีบ้าน: อ่อน (สะท้อนความร้อน)</button><label><input type="checkbox" id="ht" checked> รังสีความร้อน</label><label><input type="checkbox" id="vp" checked> ไอน้ำบ่อ</label><button id="dy">☀️ กลางวัน</button><button id="nt">🌙 กลางคืน</button><label><input type="checkbox" id="au"> หมุนอัตโนมัติ</label>
+<label>🧭 ลมมาจาก <input id="wa" type="range" min="0" max="360" step="5" value="180"> <b id="wl">ใต้</b></label><button id="cl">🎨 สีบ้าน: อ่อน (สะท้อนความร้อน)</button><label><input type="checkbox" id="ht" checked> รังสีความร้อน</label><label><input type="checkbox" id="vp" checked> ไอน้ำบ่อ</label><label><input type="checkbox" id="pn"> ตัวเลขบนโมเดล</label><button id="dy">☀️ กลางวัน</button><button id="nt">🌙 กลางคืน</button><label><input type="checkbox" id="au"> หมุนอัตโนมัติ</label>
 <label><input type="checkbox" id="sl" checked> แผงโซลา</label>
 <label><input type="checkbox" id="tr" checked> ต้นไม้</label>
 <label><input type="checkbox" id="wd" checked> ทิศลม</label>
 <label><input type="checkbox" id="rf"> เปิดหลังคา</label>
 </div>
 <small>ลากเพื่อหมุน • ซูมด้วยล้อ/บีบนิ้ว • กดตัวเลขบนโมเดล กล้องจะซูมไปที่จุดนั้นพร้อมป็อปอัพ (กดป็อปอัพเพื่อปิดและกลับภาพรวม)</small>
-<style>.bb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.82rem}.bb span{width:150px;flex:none}.bb div{height:18px;border-radius:5px;color:#fff;font-size:.75rem;padding:0 6px;line-height:18px;white-space:nowrap}.k li{margin:2px 0}#bar2{height:6px;background:#fff3;border-radius:3px;margin:3px 0}#bar2 i{display:block;height:100%;border-radius:3px;width:0}#hud{font-size:.74rem;min-width:175px;max-width:min(250px,48%);line-height:1.45}</style>
+<style>.bb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.82rem}.bb span{width:150px;flex:none}.bb div{height:18px;border-radius:5px;color:#fff;font-size:.75rem;padding:0 6px;line-height:18px;white-space:nowrap}.k li{margin:2px 0}#bar2{height:6px;background:#fff3;border-radius:3px;margin:3px 0}#bar2 i{display:block;height:100%;border-radius:3px;width:0}#hud{left:46px;font-size:.74rem;min-width:175px;max-width:min(250px,48%);line-height:1.45}#nl{position:absolute;left:6px;top:6px;bottom:6px;width:30px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;scrollbar-width:none}#nl button{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--ac);color:#fff;font:700 12px sans-serif;cursor:pointer;padding:0}#nl button.on{background:#e8890c}#lg{position:absolute;right:8px;bottom:8px;background:#000b;color:#fff;border-radius:10px;padding:6px 10px;font-size:.72rem;line-height:1.6;pointer-events:none}#lg i{display:inline-block;width:22px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}</style>
 <div class="g" style="margin-top:10px">
 <div class="k"><h2>🧭 ทิศใต้ (หน้าบ้าน)</h2><p>วางแผงโซลา 10 แผงบนหลังคาฝั่งใต้ ลาด ~12° รับแดดตลอดวัน เปิดกระจก Low-E รับแสงและลมหลักของบ้าน มีระเบียงระแนงบังแดดอีกชั้น</p></div>
 <div class="k"><h2>🧭 ทิศตะวันตก</h2><p>แดดบ่ายร้อนที่สุด จึงใช้ระแนงกันแดดภายนอก เปิดหน้าต่างเล็ก วางห้องรองเป็นกันชน และปลูกต้นไม้ใหญ่บัง ลดภาระแอร์ช่วงบ่าย-เย็น</p></div>
@@ -262,6 +262,7 @@ function anim(){const dt=Math.min(clk.getDelta(),.05);
 // heat radiation rays + house colour
 const rayG=new THREE.Group();S.add(rayG);
 function rays(){while(rayG.children.length)rayG.remove(rayG.children[0]);
+ document.getElementById('lg').style.display=document.getElementById('ht').checked?'block':'none';
  if(!document.getElementById('ht').checked||sunE<=.05)return;
  const P=[],K=[],A=new THREE.Color(0xffb300),B=new THREE.Color(0xfff2a8),H=new THREE.Color(0xff3b30);
  const seg=(a,b,c)=>{P.push(a.x,a.y,a.z,b.x,b.y,b.z);K.push(c.r,c.g,c.b,c.r,c.g,c.b)};
@@ -298,9 +299,34 @@ const PIold=[[0,4.5,2.5,'แผงโซลา 10 แผง (~5.5 kW)','หั�
 [-5.5,.8,9,'บ่อน้ำและพื้นซึมน้ำ','พื้นหญ้า/กรวดแทนคอนกรีตลดความร้อนสะสม บ่อน้ำช่วยให้อากาศเย็นลง'],
 [7,2.2,-2,'ถังเก็บน้ำฝน','เก็บไว้รดต้นไม้และล้างรถ ลดค่าน้ำประปา'],
 [5.5,1.2,2.6,'คอยล์ร้อนแอร์อินเวอร์เตอร์ เบอร์ 5','วางในที่ร่มเงาและระบายอากาศดี ประหยัดไฟกว่าแอร์ธรรมดา']];
+for(let i=PI.length-1;i>=0;i--)if(PI[i][7])PI.splice(i,1);
+const IC=[
+['แผงโซลา',`<rect x='14' y='8' width='92' height='44' rx='3' fill='#1d3570' stroke='#c5cad3' stroke-width='3'/><path d='M37 8v44M60 8v44M83 8v44M14 30h92' stroke='#8fa0c8'/><path d='M40 52l-8 14M80 52l8 14' stroke='#888' stroke-width='3'/>`],
+['ไอน้ำ',`<ellipse cx='60' cy='56' rx='42' ry='9' fill='#4aa3c7'/><path d='M40 44c-8-8 8-12 0-22M60 40c-8-8 8-12 0-24M80 44c-8-8 8-12 0-22' stroke='#9fb8c8' stroke-width='3' fill='none'/>`],
+['บ่อน้ำ',`<ellipse cx='60' cy='46' rx='44' ry='14' fill='#4aa3c7' stroke='#8a8a80' stroke-width='4'/><circle cx='52' cy='45' r='4' fill='#3f8a4a'/>`],
+['ฉนวน',`<rect x='14' y='18' width='92' height='30' rx='4' fill='#e9c45a'/><path d='M20 24l8 6-8 6 8 6M44 22l8 8-8 8M70 24l8 6-8 6M92 22l8 8-8 8' stroke='#b88a1e' fill='none' stroke-width='2'/><rect x='14' y='50' width='92' height='4' fill='#dfe3e8'/>`],
+['กระเบื้อง',`<path d='M10 56L60 12l50 44z' fill='#c4b9a6'/><path d='M24 44h72M36 33h48M48 22h24' stroke='#8d826f' stroke-width='2'/>`],
+['ชายคา',`<path d='M8 30L60 8l52 22z' fill='#d9d6d0'/><rect x='24' y='30' width='72' height='34' fill='#f2ede3'/><path d='M96 36l12 10M24 36L12 46' stroke='#f0b429' stroke-width='3'/>`],
+['ระเบียง',`<rect x='10' y='14' width='100' height='6' fill='#a9743f'/><path d='M14 20v44M106 20v44M30 14v-4M50 14v-4M70 14v-4M90 14v-4' stroke='#e8e0cf' stroke-width='4'/><rect x='8' y='60' width='104' height='6' fill='#a9743f'/>`],
+['Low-E',`<rect x='24' y='8' width='72' height='54' rx='3' fill='#86c4e0' stroke='#333' stroke-width='4'/><path d='M60 8v54M24 35h72' stroke='#333' stroke-width='3'/><path d='M34 18l14-6M34 30l24-10' stroke='#fff' stroke-width='3' opacity='.7'/>`],
+['ระแนง',`<g fill='#a9743f'><rect x='14' y='8' width='8' height='54'/><rect x='30' y='8' width='8' height='54'/><rect x='46' y='8' width='8' height='54'/><rect x='62' y='8' width='8' height='54'/><rect x='78' y='8' width='8' height='54'/><rect x='94' y='8' width='8' height='54'/></g>`],
+['ช่องลม',`<path d='M10 60L60 12l50 48z' fill='#f2ede3' stroke='#bbb'/><rect x='42' y='38' width='36' height='14' fill='#2b2b2b'/><path d='M44 41h32M44 45h32M44 49h32' stroke='#777'/>`],
+['ต้นไม้',`<rect x='54' y='38' width='12' height='28' fill='#6b4a2b'/><circle cx='60' cy='26' r='20' fill='#2f7d3a'/><circle cx='44' cy='32' r='12' fill='#3a8c44'/><circle cx='76' cy='32' r='12' fill='#46984c'/>`],
+['ถังเก็บน้ำฝน',`<rect x='38' y='10' width='44' height='52' rx='8' fill='#5c7d6e'/><path d='M38 24h44M38 48h44' stroke='#3f5a4e' stroke-width='2'/><path d='M26 6l12 10M26 6h-8' stroke='#4aa3c7' stroke-width='3'/>`],
+['ฮีตปั๊ม',`<rect x='28' y='8' width='64' height='54' rx='4' fill='#e9e9e9' stroke='#999' stroke-width='2'/><circle cx='60' cy='30' r='16' fill='none' stroke='#777' stroke-width='3'/><path d='M60 14v32M44 30h32' stroke='#999' stroke-width='2'/><path d='M44 54h32' stroke='#e8890c' stroke-width='4'/>`],
+['คอยล์',`<rect x='16' y='14' width='88' height='44' rx='4' fill='#cfd3d6' stroke='#888' stroke-width='2'/><circle cx='42' cy='36' r='15' fill='none' stroke='#666' stroke-width='3'/><path d='M42 21v30M27 36h30M72 22h24M72 30h24M72 38h24M72 46h24' stroke='#777' stroke-width='2'/>`],
+['LED',`<path d='M60 8a20 20 0 0 1 10 37v8H50v-8A20 20 0 0 1 60 8z' fill='#ffe58a' stroke='#c9a227' stroke-width='2'/><rect x='50' y='53' width='20' height='8' fill='#888'/><path d='M22 20l-8-6M98 20l8-6M16 36H6M104 36h10' stroke='#e8b800' stroke-width='3'/>`],
+['มิเตอร์',`<rect x='24' y='8' width='72' height='54' rx='6' fill='#3a3f45'/><rect x='34' y='16' width='52' height='18' rx='2' fill='#9fe0b0'/><circle cx='42' cy='48' r='4' fill='#22cc66'/><circle cx='58' cy='48' r='4' fill='#e8b800'/><path d='M72 48h14' stroke='#aaa' stroke-width='3'/>`],
+['แบตเตอรี่',`<rect x='34' y='6' width='52' height='60' rx='5' fill='#f4f4f4' stroke='#999' stroke-width='2'/><rect x='56' y='14' width='8' height='44' rx='3' fill='#22cc66'/><path d='M68 30l-8 12h6l-4 10' stroke='#fff' stroke-width='3' fill='none'/>`],
+['EV',`<path d='M10 48l8-16h60l16 16' fill='#f0f0f0' stroke='#999' stroke-width='2'/><rect x='8' y='46' width='104' height='14' rx='5' fill='#f0f0f0' stroke='#999' stroke-width='2'/><circle cx='32' cy='62' r='7' fill='#222'/><circle cx='88' cy='62' r='7' fill='#222'/><path d='M104 26l-6 10h8l-6 10' stroke='#22cc66' stroke-width='3' fill='none'/>`],
+['สีบ้าน',`<path d='M10 36L60 8l50 28z' fill='#f2ede3' stroke='#bbb'/><rect x='24' y='36' width='72' height='26' fill='#f2ede3' stroke='#bbb'/><path d='M88 0L72 16M100 8L80 24' stroke='#ffb300' stroke-width='3'/>`]];
+function icon(d){for(const k of IC)if(d[3].indexOf(k[0])>-1)return `<svg viewBox='0 0 120 70' style='width:100%;height:78px;background:#0001;border-radius:8px;margin-top:6px'>${k[1]}</svg><small>ภาพประกอบอุปกรณ์ (วาดประกอบ ไม่ใช่รูปถ่ายยี่ห้อจริง)</small>`;return ''}
+const nl=document.getElementById('nl'),nb=[];
+function buildList(){PI.forEach((d,i)=>{const b=document.createElement('button');b.textContent=i+1;b.title=d[3];b.onclick=()=>pe[i].click();nl.appendChild(b);nb.push(b)})}
+function selList(i){nb.forEach((x,j)=>x.classList.toggle('on',j==i))}
 const pinEl=document.getElementById('pins'),info=document.getElementById('info'),pe=[];
-PI.forEach((d,i)=>{const b=document.createElement('button');b.className='pin';b.textContent=i+1;b.onclick=()=>{pe.forEach(x=>x.classList.remove('on'));b.classList.add('on');info.style.display='block';info.innerHTML='<div class="ph"><b>'+(i+1)+'. '+d[3]+'</b><span class="tg">'+d[4]+'</span><span class="x">✕</span></div><p><b>⚡ ประหยัดพลังงานอย่างไร</b><br>'+d[5]+'</p><p><b>✅ ประโยชน์ที่ได้</b><br>'+d[6]+'</p>';focus(d)};pinEl.appendChild(b);pe.push(b)});
-info.onclick=()=>{info.style.display='none';pe.forEach(x=>x.classList.remove('on'));lt.set(0,2,0);tT=.6;tP=.5;tD=30};
+PI.forEach((d,i)=>{const b=document.createElement('button');b.className='pin';b.textContent=i+1;b.onclick=()=>{pe.forEach(x=>x.classList.remove('on'));b.classList.add('on');info.style.display='block';info.innerHTML='<div class="ph"><b>'+(i+1)+'. '+d[3]+'</b><span class="tg">'+d[4]+'</span><span class="x">✕</span></div>'+icon(d)+'<p><b>⚡ ประหยัดพลังงานอย่างไร</b><br>'+d[5]+'</p><p><b>✅ ประโยชน์ที่ได้</b><br>'+d[6]+'</p>';focus(d);selList(i)};pinEl.appendChild(b);pe.push(b)});buildList();
+info.onclick=()=>{info.style.display='none';pe.forEach(x=>x.classList.remove('on'));selList(-1);lt.set(0,2,0);tT=.6;tP=.5;tD=30};
 // camera
 let th0=.6,ph=.5,dist=30,tT=th0,tP=ph,tD=dist;
 const V=[[0,.3,27],[-Math.PI/2,.3,27],[.6,1.3,32]];
@@ -326,6 +352,6 @@ setT(14);rs();
 (function loop(){requestAnimationFrame(loop);anim();
  if($('au').checked)tT+=.004;
  th0+=(tT-th0)*.08;ph+=(tP-ph)*.08;dist+=(tD-dist)*.08;cm();
- PI.forEach((d,i)=>{pv.set(d[0],d[1],d[2]).project(cam);const b=pe[i];b.style.display=pv.z<1&&(!d[7]||ECO)?'block':'none';b.style.left=(pv.x*.5+.5)*cv.clientWidth+'px';b.style.top=(-pv.y*.5+.5)*cv.clientHeight+'px'});
+ PI.forEach((d,i)=>{pv.set(d[0],d[1],d[2]).project(cam);const b=pe[i];b.style.display=pv.z<1&&document.getElementById('pn').checked?'block':'none';b.style.left=(pv.x*.5+.5)*cv.clientWidth+'px';b.style.top=(-pv.y*.5+.5)*cv.clientHeight+'px'});
  R.render(S,cam)})();
 </script></body></html>
