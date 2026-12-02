@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>บ้านประหยัดพลังงาน + โซลาเซลล์ (3D)</title>
+<style>
+:root{--bg:#f6f4ee;--fg:#222;--card:#fff;--ac:#2e7d5b;--bd:#ddd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1d1c;--fg:#eee;--card:#262928;--ac:#5fc79a;--bd:#3a3d3c}}
+:root[data-theme="dark"]{--bg:#1b1d1c;--fg:#eee;--card:#262928;--ac:#5fc79a;--bd:#3a3d3c}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Noto Sans Thai",sans-serif;line-height:1.5}
+.w{max-width:980px;margin:0 auto;padding:12px}h1{font-size:1.25rem;margin:.3em 0}
+.st{position:relative;border-radius:14px;overflow:hidden}
+#c{width:100%;height:min(64vh,520px);display:block;touch-action:none}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:var(--ac);color:#fff;font:700 12px sans-serif;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;box-shadow:0 1px 6px #0007;padding:0}
+.pin.on{background:#e8890c}
+#info{position:absolute;right:8px;top:8px;width:min(310px,54%);max-height:calc(100% - 16px);overflow:auto;background:var(--card);color:var(--fg);border-radius:14px;padding:10px 14px;font-size:.88rem;display:none;box-shadow:0 4px 20px #0006;border-top:4px solid var(--ac);cursor:pointer}#info .ph{display:flex;gap:8px;align-items:center;font-size:1rem}#info .ph b{flex:1}#info .x{opacity:.6}#info .tg{background:#ffd23f;color:#432;border-radius:10px;padding:1px 8px;font-size:.75rem}#info p{margin:6px 0 0}
+#hud{position:absolute;top:8px;left:8px;background:#000a;color:#fff;border-radius:10px;padding:6px 10px;font-size:.78rem;min-width:150px}
+#bar{height:6px;background:#fff3;border-radius:3px;margin:4px 0}#bar i{display:block;height:100%;width:0;background:#ffd23f;border-radius:3px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;font-size:.86rem}
+.ctl label,.ctl button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:20px;padding:4px 10px;font:inherit;cursor:pointer}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.k{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;font-size:.85rem}
+.k h2{font-size:.95rem;margin:0 0 3px;color:var(--ac)}.k p{margin:0}small{opacity:.7}
+</style></head><body><div class="w">
+<h1>🏡 บ้านประหยัดพลังงาน + โซลาเซลล์ 10 แผง (ประเทศไทย)</h1>
+<div class="st"><canvas id="c"></canvas><div id="pins"></div>
+<div id="hud">เวลา <b id="tv">14:00</b><div id="bar"><i></i></div><span id="kw"></span><br><span id="ld"></span><br><span id="bt"></span><div id="bar2"><i style="background:#5fe08a"></i></div><span id="gd"></span><br><small id="sd"></small><br><span id="wn"></span><br><span id="rt"></span></div>
+<div id="info"></div></div>
+<div class="ctl">
+<label>เวลา <input id="t" type="range" min="0" max="24" step="0.25" value="14"></label>
+<button data-v="0">มุมหน้า (ใต้)</button><button data-v="1">ตะวันตก</button><button data-v="2">มุมสูง</button>
+<label>🧭 ลมมาจาก <input id="wa" type="range" min="0" max="360" step="5" value="180"> <b id="wl">ใต้</b></label><button id="cl">🎨 สีบ้าน: อ่อน (สะท้อนความร้อน)</button><label><input type="checkbox" id="ht" checked> รังสีความร้อน</label><label><input type="checkbox" id="vp" checked> ไอน้ำบ่อ</label><button id="dy">☀️ กลางวัน</button><button id="nt">🌙 กลางคืน</button><label><input type="checkbox" id="au"> หมุนอัตโนมัติ</label>
+<label><input type="checkbox" id="sl" checked> แผงโซลา</label>
+<label><input type="checkbox" id="tr" checked> ต้นไม้</label>
+<label><input type="checkbox" id="wd" checked> ทิศลม</label>
+<label><input type="checkbox" id="rf"> เปิดหลังคา</label>
+</div>
+<small>ลากเพื่อหมุน • ซูมด้วยล้อ/บีบนิ้ว • กดตัวเลขบนโมเดล กล้องจะซูมไปที่จุดนั้นพร้อมป็อปอัพ (กดป็อปอัพเพื่อปิดและกลับภาพรวม)</small>
+<style>.bb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.82rem}.bb span{width:150px;flex:none}.bb div{height:18px;border-radius:5px;color:#fff;font-size:.75rem;padding:0 6px;line-height:18px;white-space:nowrap}.k li{margin:2px 0}#bar2{height:6px;background:#fff3;border-radius:3px;margin:3px 0}#bar2 i{display:block;height:100%;border-radius:3px;width:0}#hud{font-size:.74rem;min-width:175px;max-width:min(250px,48%);line-height:1.45}</style>
+<div class="g" style="margin-top:10px">
+<div class="k"><h2>🧭 ทิศใต้ (หน้าบ้าน)</h2><p>วางแผงโซลา 10 แผงบนหลังคาฝั่งใต้ ลาด ~12° รับแดดตลอดวัน เปิดกระจก Low-E รับแสงและลมหลักของบ้าน มีระเบียงระแนงบังแดดอีกชั้น</p></div>
+<div class="k"><h2>🧭 ทิศตะวันตก</h2><p>แดดบ่ายร้อนที่สุด จึงใช้ระแนงกันแดดภายนอก เปิดหน้าต่างเล็ก วางห้องรองเป็นกันชน และปลูกต้นไม้ใหญ่บัง ลดภาระแอร์ช่วงบ่าย-เย็น</p></div>
+<div class="k"><h2>🧭 ทิศเหนือและตะวันออก</h2><p>ทิศเหนือรับแดดน้อยสุด เหมาะกับห้องที่อยู่นานในตอนกลางวัน ใช้แสงธรรมชาติได้โดยไม่ร้อน ฝั่งตะวันออกวางเครื่องใช้ถังน้ำฝน คอยล์ร้อน และฮีตปั๊มในที่ร่ม</p></div>
+<div class="k"><h2>🌬️ ทิศลมและการระบายอากาศ</h2><p>ลมประจำถิ่นส่วนใหญ่พัดจากทิศใต้ในหน้าฝน เปิดรับลมด้านหน้า ไล่ความร้อนออกทางช่องลมใต้หลังคาฝั่งตะวันออก-ตะวันตก ห้องเย็นขึ้นโดยไม่ต้องเปิดแอร์ตลอด</p></div>
+</div>
+<div class="k" style="margin-top:8px"><h2>💰 ค่าไฟต่อเดือน (ประมาณการ)</h2>
+<div class="bb"><span>บ้านทั่วไป ~700 หน่วย</span><div style="width:100%;background:#c0392b">≈ 3,000 บาท</div></div>
+<div class="bb"><span>บ้านนี้ ไม่ติดโซลา ~450 หน่วย</span><div style="width:60%;background:#e8890c">≈ 1,800 บาท</div></div>
+<div class="bb"><span>บ้านนี้ + โซลา (ไม่มีแบต)</span><div style="width:23%;min-width:90px;background:#2e7d5b">≈ 650 บาท</div></div>
+<div class="bb"><span>บ้านนี้ + โซลา + แบตเตอรี่ 10 kWh</span><div style="width:5%;min-width:90px;background:#1b9e77">≈ 100 บาท</div></div>
+
+<p><b>มีแบตเตอรี่: ประหยัดได้ ≈ 2,900 บาทต่อเดือน (~35,000 บาทต่อปี)</b> เพราะแทบไม่ต้องซื้อไฟตอนเย็น-กลางคืน ส่วนไม่มีแบตประหยัดได้ ≈ 2,350 บาทต่อเดือน<br>แบตเตอรี่ช่วยประหยัดเพิ่มราว 550 บาทต่อเดือน แต่เพิ่มเงินลงทุนและแบตเตอรี่มีอายุจำกัด ควรเทียบราคากับส่วนต่างนี้ก่อนตัดสินใจ</p>
+<small>สมมติฐาน: บ้านทั่วไปใช้ 700 หน่วย การออกแบบลดไฟได้ราว 35% เหลือ 450 หน่วย โซลาผลิต ~600 หน่วยต่อเดือน และใช้เองช่วงกลางวันราว 250 หน่วย จึงซื้อไฟจากการไฟฟ้าราว 200 หน่วย คิดจากอัตราบ้านอยู่อาศัยแบบก้าวหน้าที่เริ่มบิล ก.ย. 2569 (200 หน่วยแรกไม่เกิน 3 บาท, หน่วยที่ 201–400 ≈ 4.32 บาท, 401 ขึ้นไป ≈ 4.52 บาท รวมค่าเอฟทีงวด ก.ย.–ธ.ค. 2569) บวก VAT 7% ไม่รวมค่าบริการรายเดือน ค่าเอฟทีเปลี่ยนทุกงวด กรณีมีแบตเตอรี่สมมติความจุใช้งาน 10 kWh และบ้านใช้ไฟราว 15.6 หน่วยต่อวัน (โปรไฟล์การใช้ไฟในโมเดลเป็นสมมติฐาน) ตัวเลขจริงขึ้นกับพฤติกรรมการใช้ไฟของคุณ</small></div>
+<div class="k" style="margin-top:8px"><h2>📊 สรุปค่าไฟที่ต้องจ่าย (ประมาณการ)</h2>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.8rem;min-width:560px">
+<tr style="text-align:left;border-bottom:2px solid var(--bd)"><th style="padding:4px">แบบบ้าน</th><th>ซื้อไฟจากการไฟฟ้า<br>(หน่วย/เดือน)</th><th>ค่าไฟ/เดือน</th><th>ค่าไฟ/ปี</th><th>ประหยัด/เดือน</th><th>ประหยัด/ปี</th></tr>
+<tr style="border-bottom:1px solid var(--bd)"><td style="padding:4px">บ้านทั่วไป</td><td>~700</td><td>≈ 3,000</td><td>≈ 36,000</td><td>–</td><td>–</td></tr>
+<tr style="border-bottom:1px solid var(--bd)"><td style="padding:4px">บ้านนี้ (ยังไม่ติดโซลา)</td><td>~470</td><td>≈ 1,800</td><td>≈ 21,600</td><td>≈ 1,200</td><td>≈ 14,400</td></tr>
+<tr style="border-bottom:1px solid var(--bd)"><td style="padding:4px">+ โซลา 10 แผง (ไม่มีแบต)</td><td>~200</td><td>≈ 650</td><td>≈ 7,800</td><td>≈ 2,350</td><td>≈ 28,000</td></tr>
+<tr style="border-bottom:1px solid var(--bd)"><td style="padding:4px">+ โซลา + แบต 10 kWh</td><td>~30</td><td>≈ 100</td><td>≈ 1,200</td><td>≈ 2,900</td><td>≈ 35,000</td></tr>
+
+</table></div>
+<small>หน่วยเงินเป็นบาท รวม VAT 7% อิงอัตราบ้านอยู่อาศัยตั้งแต่บิล ก.ย. 2569 (200 หน่วยแรกไม่เกิน 3 บาท, 201–400 ≈ 4.32, 401 ขึ้นไป ≈ 4.52 รวมค่าเอฟทีงวด ก.ย.–ธ.ค. 2569) ค่าไฟที่เหลือในแบบที่มีแบตเตอรี่เป็นค่าบริการรายเดือนเป็นส่วนใหญ่ ยังไม่รวมรายได้จากการขายไฟคืน ต้นทุนติดตั้ง และการบำรุงรักษา ตัวเลขทั้งหมดเป็นสมมติฐานเพื่อเปรียบเทียบ ไม่ใช่ค่าจริงของบ้านคุณ</small></div>
+<div class="k" style="margin-top:8px"><h2>🔬 วิธีดูในโมเดล</h2><ul>
+<li><b>ทิศลม:</b> เลื่อนแถบ 🧭 ลมจะเปลี่ยนทิศและเส้นลมขยับตาม กล่องซ้ายบนบอกว่าระบายอากาศผ่านบ้านได้ดีแค่ไหน</li>
+<li><b>พระอาทิตย์/พระจันทร์:</b> เลื่อนเวลา ตอนกลางวันเห็นดวงอาทิตย์ ตอนกลางคืนเห็นพระจันทร์และดาว</li>
+<li><b>รังสีความร้อน:</b> เส้นส้ม = รังสีที่ตกกระทบ เส้นเหลืองอ่อน = ส่วนที่สะท้อนออก เส้นแดง = ส่วนที่ถูกดูดซับเป็นความร้อน กดปุ่ม 🎨 เทียบสีอ่อนกับสีเข้ม</li>
+<li><b>ฉนวน:</b> ติ๊ก เปิดหลังคา หรือกดจุดตัวเลขของฉนวน จะเห็นฉนวนใยแก้วบนฝ้า ฟอยล์ใต้หลังคา และโครงไม้</li>
+<li><b>ไอน้ำบ่อ:</b> ไอระเหยลอยตามทิศลม ถ้าลมมาจากตะวันตกเฉียงใต้จะพาไอเย็นเข้าหาบ้าน</li></ul></div>
+<div class="k" style="display:none"><h2>.</h2><ul>
+<li><b>ลดไฟที่ใช้ลงอีก ~28%</b> เสริมฉนวนผนัง ตั้งเวลาและปรับแอร์อัตโนมัติ พัดลม DC ทุกห้อง ฮีตปั๊มน้ำร้อน ตัดปลั๊กตัวกินไฟ เหลือใช้ประมาณ 11 หน่วยต่อวัน (~340 หน่วยต่อเดือน)</li>
+<li><b>โซลา 14 แผง (~7.7 kW)</b> 10 แผงฝั่งใต้ + 4 แผงฝั่งเหนือ (ฝั่งเหนือผลิตน้อยกว่าราว 15–20%) ผลิตราว 28 หน่วยต่อวัน</li>
+<li><b>แบตเตอรี่ 15 kWh</b> ครอบคลุมช่วงเย็นถึงเช้าทั้งหมด จึงแทบไม่ต้องซื้อไฟ</li>
+<li><b>ค่าไฟเหลือ ≈ 40 บาทต่อเดือน</b> เกือบทั้งหมดเป็นค่าบริการรายเดือนและ VAT ประหยัดได้ราว 2,950 บาทต่อเดือน (~35,000 บาทต่อปี) เทียบกับบ้านทั่วไป</li>
+<li><b>ไฟส่วนเกินราว 500 หน่วยต่อเดือน</b> ชาร์จ EV ได้ราว 2,500 กม. หรือขายคืนถ้าเข้าเงื่อนไข</li>
+<li><b>⚠️ ควรคิดก่อน:</b> ค่าไฟลดจาก ~100 เหลือ ~40 บาท คือประหยัดเพิ่มเพียง ~60 บาทต่อเดือนเมื่อเทียบกับแบบมีแบตเตอรี่ 10 kWh แต่ต้องลงทุนเพิ่ม (แผง แบตเตอรี่ ฉนวน) จึงให้ค่าไฟต่ำสุดแต่ไม่ใช่แบบที่คืนทุนเร็วสุด จะคุ้มขึ้นถ้ามี EV ขายไฟคืนได้ หรือไฟดับบ่อย</li></ul></div>
+<div class="k" style="margin-top:8px"><h2>🔋 ไฟส่วนเกินหลังชาร์จแบตเตอรี่เต็ม (~180 หน่วยต่อเดือน) ทำอะไรได้บ้าง</h2><ul>
+<li><b>ใช้ให้มากขึ้นช่วงกลางวัน</b> ตั้งเวลาเครื่องซักผ้า ปั๊มน้ำ ฮีตปั๊มน้ำร้อน เครื่องล้างจาน และทำความเย็นห้องไว้ล่วงหน้า</li>
+<li><b>ชาร์จรถ EV</b> ไฟ 180 หน่วยวิ่งได้ประมาณ 900 กม. ต่อเดือน (ขึ้นกับรุ่นรถ)</li>
+<li><b>เก็บในแบตเตอรี่ (ในโมเดลมี 10 kWh)</b> ใช้ตอนเย็น-กลางคืน ถ้าอยากเก็บเพิ่มต้องขยายความจุ</li>
+<li><b>ขายคืนการไฟฟ้า</b> หากเข้าเงื่อนไขโครงการของ กฟน./กฟภ. ซึ่งอัตรารับซื้อและเงื่อนไขเปลี่ยนได้ ควรตรวจสอบก่อนตัดสินใจ</li>
+<li><b>ขยายการใช้งานในบ้าน</b> เช่น ทำงานจากบ้านกลางวัน ใช้เครื่องดูดความชื้นหรือแอร์ช่วงบ่ายที่แดดแรง</li></ul></div>
+<div class="g" style="display:none">
+<div class="k"><h2>1 ลดความร้อน</h2><p>ฉนวนหลังคา 75–100 มม. สีสะท้อนความร้อน ชายคายื่น ~1 ม. บังผนังตะวันตก</p></div>
+<div class="k"><h2>2 กระจกและช่องเปิด</h2><p>Low-E/สองชั้น ลดกระจกตะวันออก-ตะวันตก กันแดดภายนอก</p></div>
+<div class="k"><h2>3 ระบายอากาศ</h2><p>รับลมใต้ ช่องลมใต้หลังคาไล่ความร้อน ระเบียงกึ่งกลางแจ้ง</p></div>
+<div class="k"><h2>4 อุปกรณ์</h2><p>แอร์/ตู้เย็น/ปั๊มน้ำอินเวอร์เตอร์เบอร์ 5 LED พัดลมเพดาน DC</p></div>
+<div class="k"><h2>5 น้ำ</h2><p>ฮีตปั๊ม/โซลาร์วอเตอร์ฮีตเตอร์ เก็บน้ำฝน สุขภัณฑ์ประหยัดน้ำ</p></div>
+<div class="k"><h2>6 ผังและรอบบ้าน</h2><p>ห้องรองด้านตะวันตก ต้นไม้ พื้นซึมน้ำ บ่อน้ำ</p></div>
+<div class="k"><h2>7 โซลาเซลล์</h2><p>10 แผง (~5.5 kW) หันใต้ ลาด ~12° On-grid ตรวจเงื่อนไข กฟน./กฟภ. และขออนุญาตก่อนติดตั้ง</p></div>
+</div>
+<p><small>ภาพจำลองแนวคิดและตัวเลขประมาณการ ไม่ใช่แบบก่อสร้างจริง ควรให้สถาปนิก/วิศวกรตรวจสอบ</small></p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const cv=document.getElementById('c'),rnd=Math.random;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.fog=new THREE.Fog(0xcfe6f5,70,170);
+const cam=new THREE.PerspectiveCamera(42,1,.1,300);
+const hemi=new THREE.HemisphereLight(0xdfefff,0x7a9a62,.6);S.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff3dc,1.1);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;
+const sc=sun.shadow.camera;sc.left=-24;sc.right=24;sc.top=24;sc.bottom=-24;sc.far=120;S.add(sun);
+function tx(w,h,f,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=8;t.encoding=THREE.sRGBEncoding;return t}
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));
+const MT=(t,o={})=>new THREE.MeshStandardMaterial(Object.assign({map:t,roughness:.85},o));
+function box(w,h,d,m,x,y,z,p){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;(p||S).add(b);return b}
+const grass=tx(256,256,(g,w,h)=>{g.fillStyle='#5f9a45';g.fillRect(0,0,w,h);for(let i=0;i<6000;i++){g.fillStyle=`hsl(${88+rnd()*28},${38+rnd()*22}%,${26+rnd()*20}%)`;g.fillRect(rnd()*w,rnd()*h,2,3)}},30,30);
+const gr=new THREE.Mesh(new THREE.PlaneGeometry(240,240),MT(grass,{roughness:1}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;S.add(gr);
+const wood=(rx,ry)=>tx(128,128,(g,w,h)=>{for(let i=0;i<16;i++){g.fillStyle=`hsl(28,${45+rnd()*10}%,${36+rnd()*12}%)`;g.fillRect(i*8,0,7,h);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(i*8+7,0,1,h)}},rx,ry);
+const tile=tx(256,256,(g,w,h)=>{g.fillStyle='#b9ad99';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<9;c++){g.fillStyle=`hsl(35,${12+rnd()*8}%,${62+rnd()*9}%)`;g.fillRect(c*32+(r%2?-16:0)+1,r*32+1,30,30)}},4,2);
+const pvT=tx(256,230,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#1d3570');q.addColorStop(1,'#0e1a42');g.fillStyle=q;g.fillRect(0,0,w,h);g.strokeStyle='#8fa0c8aa';g.lineWidth=1;for(let i=1;i<10;i++){g.beginPath();g.moveTo(i*w/10,0);g.lineTo(i*w/10,h);g.stroke()}for(let j=1;j<6;j++){g.beginPath();g.moveTo(0,j*h/6);g.lineTo(w,j*h/6);g.stroke()}g.strokeStyle='#cfd6ea88';for(let i=0;i<10;i++){g.beginPath();g.moveTo(i*w/10+w/20,0);g.lineTo(i*w/10+w/20,h);g.stroke()}});
+const wall=M(0xf2ede3),white=M(0xf7f5f0),dark=M(0x2b2b2b,{metalness:.5,roughness:.4});
+const glass=M(0x86c4e0,{transparent:true,opacity:.5,roughness:.08,metalness:.3,emissive:0xffc870,emissiveIntensity:0});
+const wallH=3.2;
+box(10,wallH,8,wall,0,wallH/2,0);box(11,.15,9,M(0xd9d4c8),0,.07,0);
+box(3.4,wallH,.14,MT(wood(1.7,1.6)),3.4,wallH/2,4.07);box(1,2.2,.08,M(0x4a2f1b),3.4,1.1,4.16);
+function win(w,h,x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry||0;S.add(g);
+ g.add(new THREE.Mesh(new THREE.BoxGeometry(w,h,.06),glass));
+ box(w+.12,.07,.1,dark,0,h/2,0,g);box(w+.12,.07,.1,dark,0,-h/2,0,g);box(.07,h,.1,dark,w/2,0,0,g);box(.07,h,.1,dark,-w/2,0,0,g);
+ if(w>2)box(.05,h,.1,dark,0,0,0,g)}
+win(4.4,2.1,-2,1.6,4.04);win(1.4,1.2,0,1.8,-4.04,Math.PI);win(1.6,1,-5.04,1.9,0,-Math.PI/2);win(1.6,1,5.04,1.9,0,Math.PI/2);
+for(let z=-3.6;z<=3.6;z+=.45)box(.06,2.6,.26,MT(wood(.2,1)),-5.3,1.6,z); // west louvers
+// terrace + pergola
+box(10,.14,2.8,MT(wood(5,1.4)),0,.14,5.4);
+[-4.6,-1.5,1.5,4.6].forEach(x=>box(.2,3.1,.2,white,x,1.7,6.6));
+box(10,.18,.18,white,0,3.2,6.6);
+for(let z=4.2;z<=6.6;z+=.4)box(10,.07,.18,MT(wood(5,.3)),0,3.25,z);
+// roof (pitch 12deg, ridge along x)
+const th=12*Math.PI/180,roof=new THREE.Group();S.add(roof);
+const tm=MT(tile,{roughness:.7}),slabM=[white,white,tm,white,white,white];
+function slab(s){const g=new THREE.Group();g.position.set(0,wallH+.2+2.55*Math.tan(th),s*2.55);g.rotation.x=s*th;
+ const m=new THREE.Mesh(new THREE.BoxGeometry(11.2,.2,5.2),slabM);m.castShadow=m.receiveShadow=true;g.add(m);
+ box(11.3,.3,.1,white,0,-.05,s*2.6,g);return g}
+const sS=slab(1),sN=slab(-1);roof.add(sS,sN);
+const hh=.2+2.55*Math.tan(th)-.05;
+[-5,5].forEach(x=>{const sh=new THREE.Shape();sh.moveTo(-4,0);sh.lineTo(4,0);sh.lineTo(0,hh);const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:0xf2ede3,side:THREE.DoubleSide}));m.rotation.y=Math.PI/2;m.position.set(x,wallH,0);roof.add(m);
+ box(.06,.4,1.8,dark,x*1.006,wallH+.3,0,roof)});
+box(11.3,.12,.35,M(0x777777),0,wallH+.2+hh-.15,0,roof);
+// solar panels
+const panels=new THREE.Group();sS.add(panels);
+const pvM=[dark,dark,MT(pvT,{roughness:.25,metalness:.5}),dark,dark,dark];
+for(let i=0;i<5;i++)for(let j=0;j<2;j++){const x=-4+i*2,z=-1+j*1.9+.1;
+ box(2,.05,1.8,M(0xbfc4cc,{metalness:.8,roughness:.4}),x,.13,z,panels);
+ const p=new THREE.Mesh(new THREE.BoxGeometry(1.9,.04,1.7),pvM);p.position.set(x,.17,z);p.castShadow=true;panels.add(p)}
+// outdoor AC unit, rain tank
+box(.9,.7,.4,M(0xcfd3d6,{metalness:.3}),5.5,.5,2.6);
+const tk=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,1.8,24),M(0x5c7d6e,{roughness:.5}));tk.position.set(7,.9,-2);tk.castShadow=true;S.add(tk);
+// pond, path
+const pond=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,.08,40),M(0x3f95b5,{roughness:.1,metalness:.2}));pond.position.set(-5.5,.05,9);S.add(pond);
+for(let i=0;i<10;i++)box(.5+rnd()*.2,.06,.5+rnd()*.2,M(0xb8b3a8),-5.5+Math.cos(i*.63)*2.4,.07,9+Math.sin(i*.63)*2.4);
+for(let i=0;i<7;i++)box(1.1,.06,.55,M(0xc9c4b8),3.4,.05,7.2+i*.9);
+// plants
+const trees=new THREE.Group();S.add(trees);
+function tree(x,z,s){const t=new THREE.Group();t.position.set(x,0,z);t.scale.setScalar(s);
+ const k=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,3,8),M(0x6b4a2b));k.position.y=1.5;k.castShadow=true;t.add(k);
+ [[0,4.2,0,2.1],[1.1,3.6,.4,1.5],[-1,3.7,-.5,1.6],[.2,5.3,.3,1.4]].forEach(([a,b,c,r],i)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,2),M([0x2f7d3a,0x3a8c44,0x2a6f33,0x46984c][i],{roughness:1}));m.position.set(a,b,c);m.castShadow=true;t.add(m)});trees.add(t)}
+tree(-9,-3,1.1);tree(-9.5,2,1);tree(-8.5,7,.9);tree(9,-7,1);tree(-3,-9,.9);tree(12,4,1.1);
+function shrub(x,z,r){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),M(0x2d6a35,{roughness:1}));m.position.set(x,r*.7,z);m.scale.y=.8;m.castShadow=true;trees.add(m)}
+for(let x=-5.5;x<=5.5;x+=1.4)shrub(x,-4.8,.5);[-8,-3].forEach(x=>shrub(x,10.5,.6));shrub(5.2,3.4,.45);shrub(-3.8,12,.5);
+// wind arrows
+const wind=new THREE.Group();S.add(wind);
+[-3.5,0,3.5].forEach(x=>wind.add(new THREE.ArrowHelper(new THREE.Vector3(0,.1,-1).normalize(),new THREE.Vector3(x,1.8,17),5,0x1f7de0,1.2,.8)));
+// sun, sky
+const sm=new THREE.Mesh(new THREE.SphereGeometry(1.6,16,12),new THREE.MeshBasicMaterial({color:0xffd23f,fog:false}));S.add(sm);
+const sk=document.createElement('canvas');sk.width=2;sk.height=256;const sg=sk.getContext('2d'),skT=new THREE.CanvasTexture(sk);S.background=skT;
+const C=x=>new THREE.Color(x),mx=(a,b,t)=>C(a).lerp(C(b),t);
+function sky(e){let T,B;if(e>.25){T=C(0x3f86d0);B=C(0xcfe6f5)}else if(e>0){const t=e/.25;T=mx(0x3b4a7a,0x3f86d0,t);B=mx(0xf2a46a,0xcfe6f5,t)}else{const t=Math.max(0,1+e*4);T=mx(0x0a0f26,0x3b4a7a,t);B=mx(0x1b2848,0xf2a46a,t)}
+ const d=sg.createLinearGradient(0,0,0,256);d.addColorStop(0,'#'+T.getHexString());d.addColorStop(1,'#'+B.getHexString());sg.fillStyle=d;sg.fillRect(0,0,2,256);skT.needsUpdate=true;S.fog.color.copy(B)}
+function setT(h){const a=(h-6)/12*Math.PI,s=Math.sin(a);
+ const p=new THREE.Vector3(Math.cos(a)*45,Math.max(s,.04)*42,Math.sin(a)*9);sun.position.copy(p);sm.position.copy(p).multiplyScalar(2.2);sm.visible=s>0;
+ sun.intensity=Math.max(0,s)*1.25;sun.color.copy(mx(0xff9a55,0xfff3dc,Math.min(1,s*3)));
+ hemi.intensity=.3+.35*Math.max(0,s);glass.emissiveIntensity=s<.12?.9:0;nightFX(s<.12);R.toneMappingExposure=s<0?.8:1;sky(s);
+ const kw=4.1*Math.pow(Math.max(0,s),3);
+ document.getElementById('tv').textContent=Math.floor(h)+':'+('0'+Math.round((h%1)*60)).slice(-2);
+ hud(h);sunE=s;sunV.copy(p).normalize();moonFX(a,s);rays();roofT()}
+// pins
+box(.9,1.2,.5,M(0xe9e9e9,{metalness:.3}),5.8,.7,-3.6);box(.25,.7,.5,M(0x3a3f45,{metalness:.4}),5.15,1.4,1.8);
+const PI=[
+[0,4.5,2.5,'แผงโซลา 10 แผง (~5.5 kW)','★★★★★ ผลิตไฟเอง','เปลี่ยนแสงแดดเป็นไฟฟ้าใช้ในบ้านช่วงกลางวัน ลดปริมาณไฟที่ซื้อจากการไฟฟ้า หันทิศใต้ ลาดประมาณ 12° ผลิตราว 20 หน่วยต่อวัน (ประมาณ)','ค่าไฟลดลงมาก ไม่ผันผวนตามค่าไฟที่ปรับขึ้น และเป็นพลังงานสะอาด ควรยึดโครงสร้างให้รับลมแรงและเว้นไม่ให้ถูกเงาบัง'],
+[-3,3.6,-3.8,'ฉนวนกันความร้อนใต้หลังคา','★★★★★ ลดภาระแอร์','ฉนวนหนา 75–100 มม. ตัดการส่งผ่านความร้อนจากหลังคาลงฝ้า ห้องด้านล่างร้อนน้อยลง แอร์จึงทำงานเบาลง','ห้องไม่อบอ้าวช่วงบ่าย เลือกแอร์ขนาดเล็กลงได้ ช่วยกันเสียงฝน และเห็นผลเร็วที่สุดเมื่อเทียบกับค่าลงทุน'],
+[3,3.9,-2.2,'กระเบื้อง/สีหลังคาสะท้อนความร้อน','★★★★ ลดความร้อนที่ผิว','สีอ่อนแบบ Cool Roof สะท้อนรังสีความร้อนออกไป ผิวหลังคาร้อนน้อยกว่าสีเข้มมาก ความร้อนจึงเข้าบ้านน้อยลงตั้งแต่ต้นทาง','วัสดุเสื่อมช้าเพราะอุณหภูมิไม่แกว่งแรง และอากาศเหนือหลังคาเย็นกว่า ช่วยให้แผงโซลาผลิตไฟได้ดีขึ้น'],
+[4.5,3.6,5,'ชายคายื่น ~1.1 ม.','★★★★ บังแดดตรงๆ','เงาจากชายคากันแดดไม่ให้ตกกระทบผนังและกระจกโดยตรง ช่วยให้ผนังไม่สะสมความร้อน','ผนังและสีบ้านทนนาน กันฝนสาดเข้าผนัง และลดความร้อนที่ซึมเข้าห้อง'],
+[0,3.4,5.6,'ระเบียงร่มเงาแบบระแนง','★★★ ร่มเงา+ลม','ระแนงไม้บังแดดก่อนถึงกระจกด้านใต้ และเปิดให้ลมผ่าน ได้พื้นที่นั่งเล่นโดยไม่ต้องใช้แอร์','ใช้ชีวิตกึ่งกลางแจ้งได้ทั้งวัน ลดชั่วโมงเปิดแอร์ และกระจกด้านหลังโดนความร้อนน้อยลง'],
+[-2,2.9,4.2,'กระจก Low-E ด้านใต้','★★★★ ได้แสง ไม่ร้อน','เคลือบตัดรังสีความร้อนแต่ยังให้แสงผ่าน ความร้อนจากแดดเข้าห้องน้อยลง','เปิดไฟกลางวันน้อยลง เฟอร์นิเจอร์และพื้นไม่ซีดจาก UV และนั่งใกล้หน้าต่างได้สบายขึ้น'],
+[-5.5,3,0,'ระแนงกันแดดทิศตะวันตก','★★★★ แก้จุดร้อนสุด','แดดบ่ายทางตะวันตกแรงที่สุด ระแนงภายนอกบังก่อนความร้อนถึงผนังและกระจก ได้ผลกว่าม่านด้านใน','ห้องฝั่งตะวันตกไม่ร้อนช่วงเย็น แอร์ทำงานน้อยลงในเวลาที่ไฟแพงและโซลาเริ่มผลิตน้อย'],
+[5.1,4,0,'ช่องลมใต้หลังคา','★★★ ไล่ความร้อนสะสม','อากาศร้อนลอยขึ้นและออกทางช่องลมสูง ความร้อนไม่ค้างใต้หลังคา เสริมพัดลมดูดอากาศที่ใช้ไฟจากโซลาได้','ฝ้าเย็นลง ลดความชื้นสะสมและเชื้อรา โครงหลังคาอายุยาวขึ้น'],
+[-9,6.5,-3,'ต้นไม้ใหญ่ทิศตะวันตก','★★★ ลดความร้อนรอบบ้าน','ร่มเงาบังแดดบ่ายก่อนถึงผนัง และใบไม้คายน้ำทำให้อากาศรอบบ้านเย็นลง','อุณหภูมิรอบบ้านลดลงหลายองศา อากาศสดชื่น และเป็นที่อยู่ของนก'],
+[-5.5,.8,9,'บ่อน้ำและพื้นซึมน้ำ','★★ ลดความร้อนสะสม','หญ้าและกรวดดูดซับความร้อนน้อยกว่าคอนกรีต น้ำระเหยทำให้อากาศเย็นลง ลมที่พัดเข้าบ้านจึงเย็นขึ้น','น้ำฝนซึมลงดิน ลดน้ำท่วมขัง และได้สวนที่น่าอยู่'],
+[7,2.2,-2,'ถังเก็บน้ำฝน','★★ ประหยัดน้ำ','เก็บน้ำฝนไว้รดต้นไม้และล้างรถ แทนการใช้น้ำประปา ปั๊มน้ำทำงานน้อยลงทางอ้อม','ค่าน้ำลด ต้นไม้รอบบ้านได้น้ำฟรี และช่วยลดน้ำไหลล้นออกถนน'],
+[5.8,1.7,-3.6,'ฮีตปั๊มน้ำร้อน','★★★ ลดไฟน้ำอุ่น','ดึงความร้อนจากอากาศมาต้มน้ำ ใช้ไฟน้อยกว่าเครื่องทำน้ำอุ่นไฟฟ้าแบบความร้อนตรงมาก','ค่าไฟน้ำอุ่นลด เหมาะกับครอบครัวที่ใช้น้ำอุ่นทุกวัน'],
+[5.5,1.2,2.6,'คอยล์ร้อนแอร์อินเวอร์เตอร์ เบอร์ 5','★★★★ ลดไฟส่วนที่ใช้มากสุด','คอมเพรสเซอร์ปรับรอบตามความต้องการ ไม่ตัดเปิดสลับบ่อย วางในที่ร่มและระบายอากาศดี ทำงานได้ประสิทธิภาพสูง','กินไฟน้อยกว่าแอร์ธรรมดาอย่างชัดเจน เสียงเงียบ และอุณหภูมิห้องนิ่ง'],
+[0,2.6,3.4,'LED + พัดลมเพดาน DC + ตู้เย็นอินเวอร์เตอร์','★★★ ลดไฟประจำวัน','LED ใช้ไฟน้อยกว่าหลอดเก่าและปล่อยความร้อนน้อย พัดลม DC ช่วยให้ตั้งแอร์ที่ 26–27°C ได้สบาย ตู้เย็นอินเวอร์เตอร์ทำงานตลอดวันจึงสะสมการประหยัดได้มาก','ใช้ไฟน้อยลงทุกวัน อายุอุปกรณ์ยาว และไม่เพิ่มภาระความร้อนให้ห้องแอร์'],
+[5.3,2.1,1.8,'อินเวอร์เตอร์โซลา + มิเตอร์','★★ ควบคุมและติดตาม','แปลงไฟจากแผงเป็นไฟบ้าน และมิเตอร์ช่วยดูว่าผลิตและใช้เท่าไร วางในที่ร่ม ระบายอากาศดี เชื่อมระบบตามเงื่อนไข กฟน./กฟภ.','เห็นตัวกินไฟที่ไม่รู้ตัว จัดเวลาใช้เครื่องซักผ้า ปั๊มน้ำ ชาร์จ EV ให้ตรงช่วงที่โซลาผลิตไฟสูงสุด']
+];
+PI.push([5.3,1.9,-2.2,'แบตเตอรี่เก็บไฟ 10 kWh','★★★★★ ใช้ไฟตอนกลางคืน','ตอนกลางวันโซลาผลิตเกินที่บ้านใช้ ส่วนเกินถูกชาร์จเข้าแบตเตอรี่ลิเธียม (LiFePO4) ความจุใช้งาน ~10 kWh พอเย็นถึงเช้าก็จ่ายไฟให้บ้านแทนการซื้อไฟ ลองเลื่อนเวลาดูแถบแบตเตอรี่ที่มุมซ้ายบน','ใช้ไฟโซลาได้ตอนเย็นและกลางคืนซึ่งเป็นช่วงที่ใช้ไฟมาก ซื้อไฟจากการไฟฟ้าเหลือราว 1 หน่วยต่อวัน และเป็นไฟสำรองเมื่อไฟดับ (ถ้าระบบรองรับโหมดสำรอง) ข้อเสียคือลงทุนเพิ่มและแบตเตอรี่มีอายุจำกัด'],[10,2.2,8,'รถ EV + เครื่องชาร์จ','★★★ ใช้ไฟส่วนเกิน','ชาร์จตอนกลางวันด้วยไฟโซลาส่วนที่เหลือหลังแบตเตอรี่เต็มแล้ว แทนการปล่อยทิ้งหรือขายคืนในราคาต่ำ','ไฟส่วนเกินราว 180 หน่วยต่อเดือนวิ่งได้ประมาณ 900 กม. (ขึ้นกับรุ่นรถ) ช่วยลดค่าน้ำมัน']);
+// battery cabinets, EV, lamps, simulation
+const ledM=new THREE.MeshStandardMaterial({color:0x22cc66,emissive:0x22cc66,emissiveIntensity:1});
+[-1.9,-2.8].forEach(z=>{box(.4,1.3,.75,M(0xf4f4f4,{metalness:.2,roughness:.4}),5.25,.85,z);box(.02,1,.06,ledM,5.46,.9,z)});
+box(4.5,.04,9,M(0x9a9a98),10,.03,8);
+const car=new THREE.Group();car.position.set(10,0,8);S.add(car);
+box(1.8,.6,4.3,M(0xf0f0f0,{metalness:.6,roughness:.3}),0,.65,0,car);box(1.6,.5,2.3,M(0x1c2630,{metalness:.5,roughness:.2}),0,1.15,-.1,car);
+[[-.9,-1.4],[.9,-1.4],[-.9,1.4],[.9,1.4]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.25,16),M(0x151515));w.rotation.z=Math.PI/2;w.position.set(x,.35,z);w.castShadow=true;car.add(w)});
+box(.25,1,.18,M(0xf4f4f4),8.3,.5,9.5);box(.03,.2,.2,ledM,8.3,.8,9.6);
+const lampM=new THREE.MeshStandardMaterial({color:0xfff2cc,emissive:0xffd98a,emissiveIntensity:0}),lamps=[];
+[8,11,14].forEach(z=>{box(.08,1,.08,M(0x333333),2.2,.5,z);const hd=new THREE.Mesh(new THREE.SphereGeometry(.16,12,8),lampM);hd.position.set(2.2,1.1,z);S.add(hd);const pl=new THREE.PointLight(0xffd98a,0,7);pl.position.set(2.2,1.2,z);S.add(pl);lamps.push(pl)});
+function nightFX(n){lampM.emissiveIntensity=n?2:0;lamps.forEach(l=>l.intensity=n?1.2:0);ledM.emissiveIntensity=n?1.6:1}
+let ECO=false,CAP=10;const LD=h=>(ECO?.72:1)*(h<5?.35:h<8?.8:h<17?.55:h<22?1.1:h<24?.5:.35);
+const SV=h=>(ECO?5.5:4.1)*Math.pow(Math.max(0,Math.sin((h-6)/12*Math.PI)),3);
+const ecoG=new THREE.Group();ecoG.visible=false;S.add(ecoG);
+box(.4,1.3,.75,M(0xf4f4f4,{metalness:.2,roughness:.4}),5.25,.85,-1.1,ecoG);box(.02,1,.06,ledM,5.46,.9,-1.1,ecoG);
+const nP=new THREE.Group();nP.visible=false;sN.add(nP);
+for(let i=0;i<4;i++){box(2,.05,1.8,M(0xbfc4cc,{metalness:.8,roughness:.4}),-3+i*2,.13,.1,nP);const p=new THREE.Mesh(new THREE.BoxGeometry(1.9,.04,1.7),pvM);p.position.set(-3+i*2,.17,.1);p.castShadow=true;nP.add(p)}
+const P8=[[-3,2.4,-4.3,'ผนังเสริมฉนวน + ระบบจัดการไฟอัจฉริยะ','★★★★ ลดไฟที่ใช้อีก ~28%','เสริมฉนวนผนัง ตั้งเวลาและปรับแอร์อัตโนมัติ ใช้พัดลม DC ทุกห้อง ตัดปลั๊กตัวกินไฟ และใช้ฮีตปั๊มน้ำร้อน ทำให้บ้านใช้ไฟเหลือประมาณ 11 หน่วยต่อวัน','แบตเตอรี่และแผงที่ต้องใช้ลดลงสำหรับไฟที่ใช้เท่าเดิม และค่าไฟต่ำสุดเกือบเหลือแค่ค่าบริการรายเดือน',true],[0,4.3,-2.6,'แผงโซลาฝั่งเหนือ (+4 แผง)','★★★ ผลิตเพิ่มทั้งวัน','วางเพิ่มบนหลังคาฝั่งเหนือ ผลิตน้อยกว่าฝั่งใต้ราว 15–20% แต่ช่วยเพิ่มกำลังผลิตรวมเป็น ~7.7 kW โดยไม่ต้องขยายหลังคา','ผลิตไฟรวมราว 28 หน่วยต่อวัน เพียงพอสำหรับแบตเตอรี่ 15 kWh และไฟส่วนเกินสำหรับ EV',true]];
+P8.forEach(d=>PI.push(d));
+const MINB=1,SIM=[],TOT={so:0,l:0,g:0,e:0};
+function build(){SIM.length=0;CAP=ECO?15:10;TOT.so=TOT.l=TOT.g=TOT.e=0;let soc=MINB;const dt=.05;for(let c=0;c<2;c++)for(let i=0;i<480;i++){const h=i*dt,so=SV(h),l=LD(h),net=(so-l)*dt;let g=0,e=0;if(net>0){const ch=Math.min(net,CAP-soc);soc+=ch;e=net-ch}else{const d=Math.min(-net,soc-MINB);soc-=d;g=-net-d}if(c==1){SIM.push({so,l,soc,g:g/dt,e:e/dt});TOT.so+=so*dt;TOT.l+=l*dt;TOT.g+=g;TOT.e+=e}}}build();
+function hud(h){const x=SIM[Math.min(SIM.length-1,Math.round(h/.05))],q=id=>document.getElementById(id);
+q('kw').textContent='☀️ ผลิต '+x.so.toFixed(1)+' kW';q('ld').textContent='🏠 บ้านใช้ '+x.l.toFixed(1)+' kW';
+document.querySelector('#bar i').style.width=(x.so/(ECO?5.5:4.1)*100)+'%';
+const st=x.so>x.l&&x.soc<CAP-.02?'กำลังชาร์จ':x.l>x.so&&x.soc>MINB+.02?'จ่ายไฟให้บ้าน':x.soc>=CAP-.02?'เต็ม':'ต่ำสุด';
+q('bt').textContent='🔋 แบตเตอรี่ '+Math.round(x.soc/CAP*100)+'% ('+st+')';
+document.querySelector('#bar2 i').style.width=(x.soc/CAP*100)+'%';
+q('gd').textContent=x.g>.01?'⚡ ซื้อไฟ '+x.g.toFixed(1)+' kW':(x.e>.01?'⚡ ไฟส่วนเกิน '+x.e.toFixed(1)+' kW':'⚡ ไม่ต้องซื้อไฟ');
+q('sd').textContent='ทั้งวัน: ผลิต '+TOT.so.toFixed(0)+' ใช้ '+TOT.l.toFixed(0)+' ซื้อ '+TOT.g.toFixed(1)+' ส่วนเกิน '+TOT.e.toFixed(0)+' หน่วย'}
+// ---- realism: sun/moon/stars, wind, heat rays, attic insulation, pond vapor ----
+let sunE=.5,DARK=false,WF=Math.PI;const sunV=new THREE.Vector3(0,1,0);
+const windV=new THREE.Vector3(0,0,-1),wArr=new THREE.Group();
+wind.children.slice().forEach(c=>{wind.remove(c);wArr.add(c)});wind.add(wArr);
+const glowT=tx(128,128,g=>{const q=g.createRadialGradient(64,64,4,64,64,62);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.25,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,128,128)});
+const moonT=tx(128,128,(g,w,h)=>{g.fillStyle='#e9e8dc';g.fillRect(0,0,w,h);for(let i=0;i<14;i++){g.fillStyle='rgba(120,120,110,.25)';g.beginPath();g.arc(rnd()*w,rnd()*h,6+rnd()*14,0,7);g.fill()}});
+const moon=new THREE.Mesh(new THREE.SphereGeometry(1.5,24,16),new THREE.MeshBasicMaterial({map:moonT,fog:false}));S.add(moon);
+const gl=(c,k)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowT,color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));s.scale.set(k,k,1);S.add(s);return s};
+const sunGlow=gl(0xffd36b,26),moonGlow=gl(0x9fb8ff,14);
+const moonL=new THREE.DirectionalLight(0x9fb4ff,0);S.add(moonL);
+const starG=new THREE.BufferGeometry(),stp=[];for(let i=0;i<500;i++){const u=rnd()*6.283,v=rnd()*.95+.03,r=190,w=Math.sqrt(1-v*v);stp.push(Math.cos(u)*w*r,v*r,Math.sin(u)*w*r)}
+starG.setAttribute('position',new THREE.Float32BufferAttribute(stp,3));
+const starM=new THREE.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false});S.add(new THREE.Points(starG,starM));
+function moonFX(a,s){moon.position.set(-Math.cos(a)*99,Math.max(-s,.04)*92,-Math.sin(a)*20);moon.visible=moonGlow.visible=s<-.02;moonGlow.position.copy(moon.position);
+ moonL.position.copy(moon.position).multiplyScalar(.45);moonL.intensity=s<0?Math.min(.35,-s*1.2):0;
+ sunGlow.position.copy(sm.position);sunGlow.visible=sm.visible;starM.opacity=Math.min(1,Math.max(0,(-s+.12)*4))}
+// wind streaks
+const clk=new THREE.Clock(),wpos=new Float32Array(840),wpts=[];
+for(let i=0;i<140;i++)wpts.push(new THREE.Vector3((rnd()-.5)*60,.4+rnd()*7,(rnd()-.5)*60));
+const wl=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xdff1ff,transparent:true,opacity:.6}));
+wl.geometry.setAttribute('position',new THREE.BufferAttribute(wpos,3));wl.frustumCulled=false;wind.add(wl);
+const NM=['เหนือ','ตะวันออกเฉียงเหนือ','ตะวันออก','ตะวันออกเฉียงใต้','ใต้','ตะวันตกเฉียงใต้','ตะวันตก','ตะวันตกเฉียงเหนือ'];
+function setWind(d){WF=d*Math.PI/180;windV.set(-Math.sin(WF),0,Math.cos(WF));wArr.rotation.y=Math.PI-WF;
+ document.getElementById('wl').textContent=NM[Math.round(d/45)%8]+' ('+d+'°)';
+ const q=Math.abs(Math.cos(WF-Math.PI));let t=q>.8?'ลมผ่านช่องเปิดใต้-เหนือและช่องลมหลังคา ระบายอากาศดีมาก':q>.5?'ระบายอากาศดี':q>.25?'ระบายอากาศปานกลาง ลมพัดเฉียง':'ลมพัดขนานผนัง ระบายอากาศน้อย ควรพึ่งพัดลมเพดาน';
+ if(Math.abs(((d-211+540)%360)-180)<35)t+=' • ลมพาไอเย็นจากบ่อเข้าบ้าน';
+ document.getElementById('wn').textContent='🌬 ลมจาก'+NM[Math.round(d/45)%8]+': '+t}
+// pond vapor
+const vT=tx(64,64,g=>{const q=g.createRadialGradient(32,32,2,32,32,30);q.addColorStop(0,'rgba(255,255,255,.9)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64)});
+const VP=[];for(let i=0;i<36;i++){const sp2=new THREE.Sprite(new THREE.SpriteMaterial({map:vT,transparent:true,opacity:0,depthWrite:false,color:0xe8f6ff}));S.add(sp2);VP.push({sp:sp2,age:rnd()*5,life:4+rnd()*3,ox:(rnd()-.5)*3.2,oz:(rnd()-.5)*3.2})}
+function anim(){const dt=Math.min(clk.getDelta(),.05);
+ for(let i=0;i<140;i++){const p=wpts[i];p.addScaledVector(windV,7*dt);if(p.x*p.x+p.z*p.z>1296){const u=new THREE.Vector3(-windV.z,0,windV.x);p.copy(windV).multiplyScalar(-34).addScaledVector(u,(rnd()-.5)*50);p.y=.4+rnd()*7}
+  wpos[i*6]=p.x-windV.x*1.2;wpos[i*6+1]=p.y;wpos[i*6+2]=p.z-windV.z*1.2;wpos[i*6+3]=p.x;wpos[i*6+4]=p.y;wpos[i*6+5]=p.z}
+ wl.geometry.attributes.position.needsUpdate=true;
+ const on=document.getElementById('vp').checked,ev=.25+.75*Math.max(0,sunE);
+ VP.forEach(v=>{v.age+=dt;if(v.age>v.life){v.age=0;v.ox=(rnd()-.5)*3.2;v.oz=(rnd()-.5)*3.2}const k=v.age/v.life;v.sp.position.set(-5.5+v.ox+windV.x*v.age*.9,.2+v.age*.55,9+v.oz+windV.z*v.age*.9);const z2=.7+v.age*.6;v.sp.scale.set(z2,z2,1);v.sp.material.opacity=on?.42*Math.sin(Math.PI*k)*ev:0})}
+// heat radiation rays + house colour
+const rayG=new THREE.Group();S.add(rayG);
+function rays(){while(rayG.children.length)rayG.remove(rayG.children[0]);
+ if(!document.getElementById('ht').checked||sunE<=.05)return;
+ const P=[],K=[],A=new THREE.Color(0xffb300),B=new THREE.Color(0xfff2a8),H=new THREE.Color(0xff3b30);
+ const seg=(a,b,c)=>{P.push(a.x,a.y,a.z,b.x,b.y,b.z);K.push(c.r,c.g,c.b,c.r,c.g,c.b)};
+ const rr=DARK?.1:.7,rw=DARK?.15:.65;
+ const hit=(p,n,rho)=>{if(sunV.dot(n)<.08)return;seg(p.clone().addScaledVector(sunV,6),p,A);const d=sunV.clone().negate(),r=d.clone().addScaledVector(n,-2*d.dot(n));seg(p,p.clone().addScaledVector(r,5*rho+.2),B);seg(p,p.clone().addScaledVector(n,2.2*(1-rho)+.15),H)};
+ const sn=Math.sin(th),cs=Math.cos(th),gy=wallH+.2+2.55*Math.tan(th);
+ [-4,-1.5,1.5,4].forEach(x=>[-1.8,0,1.8].forEach(l=>{hit(new THREE.Vector3(x,gy+.1*cs-l*sn,2.55+.1*sn+l*cs),new THREE.Vector3(0,cs,sn),rr);hit(new THREE.Vector3(x,gy+.1*cs+l*sn,-2.55-.1*sn+l*cs),new THREE.Vector3(0,cs,-sn),rr)}));
+ [-3,0,3].forEach(x=>[1.2,2.6].forEach(y=>{hit(new THREE.Vector3(x,y,4.2),new THREE.Vector3(0,0,1),rw);hit(new THREE.Vector3(x,y,-4.05),new THREE.Vector3(0,0,-1),rw)}));
+ [-2,2].forEach(z=>[1.2,2.6].forEach(y=>{hit(new THREE.Vector3(5.05,y,z),new THREE.Vector3(1,0,0),rw);hit(new THREE.Vector3(-5.35,y,z),new THREE.Vector3(-1,0,0),rw)}));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));
+ rayG.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true})))}
+function roofT(){const s=Math.max(0,sunE),a=Math.round(33+15*s),b=Math.round(33+45*s);tm.emissive.setHex(0xff3300);tm.emissiveIntensity=DARK?.4*s:0;
+ document.getElementById('rt').textContent='🌡 ผิวหลังคาตอนนี้ (ประมาณ): สีอ่อน '+a+'°C'+(DARK?'':' ◀')+' • สีเข้ม '+b+'°C'+(DARK?' ◀':'')}
+function applyCol(){tm.color.setHex(DARK?0x3a3836:0xffffff);wall.color.setHex(DARK?0x4a4540:0xf2ede3)}
+// attic: insulation visible when roof is opened
+const attic=new THREE.Group();S.add(attic);
+const fib=tx(128,128,(g,w,h)=>{g.fillStyle='#e9c45a';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.strokeStyle='hsla('+(40+rnd()*10)+',70%,'+(55+rnd()*25)+'%,.7)';g.beginPath();const x=rnd()*w,y=rnd()*h;g.moveTo(x,y);g.lineTo(x+rnd()*14-7,y+rnd()*14-7);g.stroke()}},4,4);
+box(10,.22,8,MT(fib,{roughness:1}),0,wallH+.12,0,attic);
+const trM=M(0xb98a52);
+for(let x=-4.5;x<=4.5;x+=1.5){[-1,1].forEach(sg=>{const g=new THREE.Group();g.position.set(x,wallH+.2+2.55*Math.tan(th)-.18,sg*2.55);g.rotation.x=sg*th;box(.1,.16,5.2,trM,0,0,0,g);attic.add(g)});box(.1,.12,8.6,trM,x,wallH+.3,0,attic)}
+[-1,1].forEach(sg=>{const g=new THREE.Group();g.position.set(0,wallH+.2+2.55*Math.tan(th)-.3,sg*2.55);g.rotation.x=sg*th;box(11,.03,5.2,M(0xdfe3e8,{metalness:.9,roughness:.25}),0,0,0,g);attic.add(g)});
+const tg=new THREE.Group();tg.visible=false;S.add(tg);
+function tag(t,x,y,z){const c=document.createElement('canvas');c.width=300;c.height=60;const g=c.getContext('2d');g.fillStyle='rgba(0,0,0,.65)';g.fillRect(0,0,300,60);g.fillStyle='#fff';g.font='24px sans-serif';g.textAlign='center';g.fillText(t,150,40);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));s.scale.set(4,.8,1);s.position.set(x,y,z);tg.add(s)}
+tag('ฉนวนใยแก้วบนฝ้า 100 มม.',-3,wallH+1.2,1.5);tag('ฟอยล์สะท้อนความร้อนใต้หลังคา',3,wallH+1.5,-1.5);tag('โครงหลังคาไม้',0,wallH+1.8,2.5);
+function setRoof(o){roof.visible=!o;tg.visible=o;document.getElementById('rf').checked=o}
+PI.push([-5.5,1.7,9,'ไอน้ำระเหยจากบ่อ','★★ ทำให้อากาศเย็นลงเล็กน้อย','น้ำที่ระเหยดูดความร้อนจากอากาศรอบบ่อ ไอน้ำลอยไปตามทิศลม ถ้าลมมาจากตะวันตกเฉียงใต้จะพาอากาศเย็นชื้นเข้าหาบ้าน ลองเลื่อนแถบทิศลมดู','อากาศรอบบ้านเย็นลงเล็กน้อยโดยเฉพาะช่วงบ่าย แต่ผลน้อยกว่าฉนวนและร่มเงามาก และทำให้อากาศชื้นขึ้น ไม่ควรวางบ่อใกล้ห้องที่ต้องการลดความชื้น'],[0,5.3,0,'สีบ้านสะท้อนรังสีความร้อน','★★★★ ลดความร้อนที่ผิวหลังคา','หลังคาและผนังสีอ่อนสะท้อนรังสีความร้อนออกไปมาก (ประมาณ 65–70% ในโมเดล) ดูดซับเหลือน้อย กดปุ่มสีบ้านเพื่อเทียบกับสีเข้ม','ผิวหลังคาเย็นกว่าสีเข้มได้ราว 20–30°C ในแดดจัด ความร้อนที่ส่งเข้าบ้านน้อยลง แอร์ทำงานเบาลง (ตัวเลขในโมเดลเป็นการประมาณ)']);
+const PIold=[[0,4.5,2.5,'แผงโซลา 10 แผง (~5.5 kW)','หันทิศใต้ ลาดประมาณ 12° ผลิตราว 20 หน่วยต่อวัน ยึดโครงสร้างให้รับลมแรงได้'],
+[4.5,3.6,5,'ชายคายื่น ~1.1 ม. + ฉนวนหลังคา','บังแดดผนังและกระจก ใต้หลังคาใช้ฉนวน 75–100 มม. และกระเบื้องสีอ่อนสะท้อนความร้อน'],
+[0,3.4,5.6,'ระเบียงร่มเงาแบบระแนง','ลดแดดตกกระทบกระจกด้านใต้ และได้พื้นที่ใช้ชีวิตกึ่งกลางแจ้งโดยไม่ต้องเปิดแอร์'],
+[-2,2.9,4.2,'กระจก Low-E ด้านใต้','ลดความร้อนผ่านกระจก รับแสงธรรมชาติ ลดการเปิดไฟตอนกลางวัน'],
+[-5.5,3,0,'ระแนงกันแดดทิศตะวันตก','ผนังตะวันตกรับแดดบ่ายร้อนที่สุด จึงใช้ระแนงบังพร้อมต้นไม้ใหญ่'],
+[5.1,4,0,'ช่องลมใต้หลังคา','ไล่ความร้อนสะสมใต้หลังคาตามธรรมชาติ อาจเสริมพัดลมดูดอากาศที่ใช้ไฟจากโซลา'],
+[-9,6.5,-3,'ต้นไม้ใหญ่ทิศตะวันตก','บังแดดช่วงบ่ายและลดอุณหภูมิรอบบ้านลงได้หลายองศา'],
+[-5.5,.8,9,'บ่อน้ำและพื้นซึมน้ำ','พื้นหญ้า/กรวดแทนคอนกรีตลดความร้อนสะสม บ่อน้ำช่วยให้อากาศเย็นลง'],
+[7,2.2,-2,'ถังเก็บน้ำฝน','เก็บไว้รดต้นไม้และล้างรถ ลดค่าน้ำประปา'],
+[5.5,1.2,2.6,'คอยล์ร้อนแอร์อินเวอร์เตอร์ เบอร์ 5','วางในที่ร่มเงาและระบายอากาศดี ประหยัดไฟกว่าแอร์ธรรมดา']];
+const pinEl=document.getElementById('pins'),info=document.getElementById('info'),pe=[];
+PI.forEach((d,i)=>{const b=document.createElement('button');b.className='pin';b.textContent=i+1;b.onclick=()=>{pe.forEach(x=>x.classList.remove('on'));b.classList.add('on');info.style.display='block';info.innerHTML='<div class="ph"><b>'+(i+1)+'. '+d[3]+'</b><span class="tg">'+d[4]+'</span><span class="x">✕</span></div><p><b>⚡ ประหยัดพลังงานอย่างไร</b><br>'+d[5]+'</p><p><b>✅ ประโยชน์ที่ได้</b><br>'+d[6]+'</p>';focus(d)};pinEl.appendChild(b);pe.push(b)});
+info.onclick=()=>{info.style.display='none';pe.forEach(x=>x.classList.remove('on'));lt.set(0,2,0);tT=.6;tP=.5;tD=30};
+// camera
+let th0=.6,ph=.5,dist=30,tT=th0,tP=ph,tD=dist;
+const V=[[0,.3,27],[-Math.PI/2,.3,27],[.6,1.3,32]];
+const lk=new THREE.Vector3(0,2,0),lt=new THREE.Vector3(0,2,0);
+function cm(){lk.lerp(lt,.08);cam.position.set(lk.x+dist*Math.sin(th0)*Math.cos(ph),lk.y+dist*Math.sin(ph),lk.z+dist*Math.cos(th0)*Math.cos(ph));cam.lookAt(lk)}
+function focus(d){let a=Math.atan2(d[0],d[2]);a+=2*Math.PI*Math.round((th0-a)/(2*Math.PI));lt.set(d[0]+Math.cos(a)*2.4,d[1],d[2]-Math.sin(a)*2.4);tT=a;tP=.3;tD=9;document.getElementById('au').checked=false;if(d[3].indexOf('ฉนวนกัน')==0){setRoof(true);tP=.8;tD=11}}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=V[b.dataset.v];tT=v[0];tP=v[1];tD=v[2];lt.set(0,2,0);document.getElementById('au').checked=false});
+const P=new Map();let pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==2){const v=[...P.values()];pd=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1])}});
+cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);
+ if(P.size==1){tT=th0-(e.clientX-o[0])*.008;tP=Math.min(1.45,Math.max(.08,ph+(e.clientY-o[1])*.006));th0=tT;ph=tP}
+ P.set(e.pointerId,[e.clientX,e.clientY]);
+ if(P.size==2){const v=[...P.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);tD=dist=Math.min(70,Math.max(4,dist*pd/d));pd=d}});
+const up=e=>P.delete(e.pointerId);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();tD=Math.min(70,Math.max(4,tD+e.deltaY*.03))},{passive:false});
+function rs(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);
+const $=id=>document.getElementById(id);
+$('t').oninput=e=>setT(+e.target.value);$('nt').onclick=()=>{$('t').value=21;setT(21)};$('wa').oninput=()=>setWind(+$('wa').value);$('cl').onclick=()=>{DARK=!DARK;applyCol();$('cl').textContent=DARK?'🎨 สีบ้าน: เข้ม (ดูดความร้อน)':'🎨 สีบ้าน: อ่อน (สะท้อนความร้อน)';rays();roofT()};$('ht').onchange=rays;setWind(180);applyCol();$('dy').onclick=()=>{$('t').value=13;setT(13)};$('sl').onchange=e=>panels.visible=e.target.checked;
+$('tr').onchange=e=>trees.visible=e.target.checked;$('wd').onchange=e=>wind.visible=e.target.checked;$('rf').onchange=e=>setRoof(e.target.checked);
+const pv=new THREE.Vector3();
+setT(14);rs();
+(function loop(){requestAnimationFrame(loop);anim();
+ if($('au').checked)tT+=.004;
+ th0+=(tT-th0)*.08;ph+=(tP-ph)*.08;dist+=(tD-dist)*.08;cm();
+ PI.forEach((d,i)=>{pv.set(d[0],d[1],d[2]).project(cam);const b=pe[i];b.style.display=pv.z<1&&(!d[7]||ECO)?'block':'none';b.style.left=(pv.x*.5+.5)*cv.clientWidth+'px';b.style.top=(-pv.y*.5+.5)*cv.clientHeight+'px'});
+ R.render(S,cam)})();
+</script></body></html>
